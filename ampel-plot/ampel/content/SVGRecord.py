@@ -4,7 +4,7 @@
 # License:             BSD-3-Clause
 # Author:              valery brinnel <firstname.lastname@gmail.com>
 # Date:                13.02.2021
-# Last Modified Date:  07.12.2022
+# Last Modified Date:  26.01.2023
 # Last Modified By:    valery brinnel <firstname.lastname@gmail.com>
 
 from typing import TypedDict, Any
@@ -24,3 +24,4 @@ class SVGRecord(TypedDict, total=False):
 	run: NotRequired[int]
 	# data used to create figure (compressed numpy array bytes for example)
 	data: NotRequired[Any]
+	extra: NotRequired[dict[str, Any]] # ex: spearman rank coefficient
