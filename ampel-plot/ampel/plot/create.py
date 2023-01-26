@@ -4,69 +4,27 @@
 # License:             BSD-3-Clause
 # Author:              valery brinnel <firstname.lastname@gmail.com>
 # Date:                17.05.2019
-# Last Modified Date:  27.04.2022
+# Last Modified Date:  26.01.2023
 # Last Modified By:    valery brinnel <firstname.lastname@gmail.com>
 
 import io
-import os
 import matplotlib as plt
-from matplotlib.figure import Figure
 from typing import Any
+from matplotlib.figure import Figure
 
 from ampel.types import Tag, OneOrMany
 from ampel.content.NewSVGRecord import NewSVGRecord
 from ampel.protocol.LoggerProtocol import LoggerProtocol
-from ampel.model.PlotProperties import PlotProperties
 from ampel.util.compression import TCompression, compress as compress_func
 from ampel.util.tag import merge_tags
 
 
-def create_plot_record(
-	mpl_fig: Figure,
-	props: PlotProperties,
-	extra: None | dict[str, Any] = None,
-	tag_complement: None | OneOrMany[Tag] = None,
-	close: bool = True, logger: None | LoggerProtocol = None
-) -> NewSVGRecord:
-	"""
-	:param extra: required if file_name, title or fig_text in PlotProperties use a format string ("such_%s_this")
-	"""
-
-	svg_doc = fig_to_plot_record(
-		mpl_fig,
-		file_name = props.get_file_name(extra=extra),
-		title = props.get_title(extra=extra),
-		fig_include_title = props.fig_include_title,
-		width = props.width,
-		height = props.height,
-		tags = props.tags if not tag_complement else merge_tags(props.tags, tag_complement),
-		compression_behavior = props.get_compression_behavior(),
-		compression_alg = props.compression_alg,
-		compression_level = props.compression_level,
-		detached = props.detached,
-		logger = logger,
-		close = close
-	)
-
-	if props.disk_save:
-		fname = os.path.join(props.disk_save, props.get_file_name(extra=extra))
-		if logger and getattr(logger, "verbose", 0) > 1:
-			logger.debug(f"Saving {fname}")
-		with open(fname, "w") as f:
-			f.write(
-				svg_doc.pop("svg_str") # type: ignore
-				if props.get_compression_behavior() == 2
-				else svg_doc['svg']
-			)
-
-	return svg_doc
-
-
-def fig_to_plot_record(
+def fig_to_record(
 	mpl_fig: Figure,
 	file_name: str,
 	title: None | str = None,
 	tags: None | OneOrMany[Tag] = None,
+	extra: None | dict[str, Any] = None,
 	compression_behavior: int = 1,
 	compression_alg: TCompression = "ZIP_DEFLATED",
 	compression_level: int = 9,
@@ -75,7 +33,7 @@ def fig_to_plot_record(
 	close: bool = True,
 	fig_include_title: None | bool = False,
 	detached: bool = True,
-	logger: None | LoggerProtocol = None
+	logger: None | LoggerProtocol = None,
 ) -> NewSVGRecord:
 	"""
 	:param mpl_fig: matplotlib figure
@@ -112,6 +70,9 @@ def fig_to_plot_record(
 
 	if title:
 		ret['title'] = title
+
+	if extra:
+		ret['extra'] = extra
 
 	ret['detached'] = detached
 
