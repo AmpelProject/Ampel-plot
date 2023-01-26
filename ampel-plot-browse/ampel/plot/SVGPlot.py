@@ -4,10 +4,11 @@
 # License:             BSD-3-Clause
 # Author:              valery brinnel <firstname.lastname@gmail.com>
 # Date:                13.06.2019
-# Last Modified Date:  26.09.2022
+# Last Modified Date:  26.01.2023
 # Last Modified By:    valery brinnel <firstname.lastname@gmail.com>
 
 import os, html
+from typing import Any
 from collections.abc import Sequence
 from ampel.types import Tag
 from ampel.content.SVGRecord import SVGRecord
@@ -17,11 +18,7 @@ from ampel.plot.util.transform import svg_to_png_html, rescale_str
 
 class SVGPlot:
 
-	def __init__(self,
-		content: SVGRecord,
-		title_left_padding: int = 0,
-		doc_tags: None | Tag | list[Tag] = None
-	):
+	def __init__(self, content: SVGRecord, title_left_padding: int = 0):
 
 		if isinstance(content['svg'], bytes):
 			self._record = decompress_svg_dict(content)
@@ -30,7 +27,6 @@ class SVGPlot:
 
 		self._tags = content['tag']
 		self._title_left_padding = title_left_padding
-		self._doc_tags = sorted(doc_tags) if doc_tags else doc_tags
 		self._pngd: None | dict[tuple[float, int], str] = None
 
 
@@ -48,6 +44,10 @@ class SVGPlot:
 
 	def get_oid(self) -> None | str:
 		return self._record.get('oid')
+
+
+	def get_extra(self) -> None | dict[str, Any]:
+		return self._record.get('extra')
 
 
 	def has_tags(self, tags: Sequence[Tag]) -> bool:
@@ -77,7 +77,6 @@ class SVGPlot:
 
 
 	def _get_tags(self,
-		include_doc_tags: bool = False,
 		display: bool = False,
 		html_escape: bool = False
 	) -> str:
@@ -87,29 +86,41 @@ class SVGPlot:
 		else:
 			first = '<h3 class="h3tags" style="display:none">'
 
-		if include_doc_tags and self._doc_tags:
-			tags = str(self._doc_tags) if isinstance(self._doc_tags, (int, str)) \
-				else " ".join(self._doc_tags) # type: ignore[arg-type]
-		else:
-			tags = str(self._tags)
-
-		if html_escape:
-			return first + html.escape(tags) + '</h3>'
+		tags = ""
+		if self._tags:
+			tags = str(self._tags) if isinstance(self._tags, (int, str)) \
+				else " ".join(self._tags) # type: ignore
+			if html_escape:
+				tags = html.escape(tags)
 
 		return first + tags + '</h3>'
 
 
-	def _get_extra(self, display: bool = False) -> str:
+	def _get_links(self, display: bool = False) -> str:
+
+		if display:
+			out = '<h3 class="h3links">'
+		else:
+			out = '<h3 class="h3links" style="display:none">'
+
+		if (oid := self.get_oid()):
+			out += f'<span class="oid" data-oid="{oid}">oid</span>'
+
+		out += f'<a href="#" download="{self.get_file_name()}">download</a></h3>'
+		return out
+
+
+	def _get_extras(self, display: bool = False) -> str:
 
 		if display:
 			out = '<h3 class="h3extra">'
 		else:
 			out = '<h3 class="h3extra" style="display:none">'
 
-		if (oid := self.get_oid()):
-			out += f'<span class="oid" data-oid="{oid}">oid</span>'
+		if (extra := self.get_extra()):
+			out += str(extra)
 
-		out += f'<a href="#" download="{self.get_file_name()}">download</a></h3>'
+		out += '</h3>'
 		return out
 
 
@@ -159,7 +170,8 @@ class SVGPlot:
 		if tags_on_top:
 			html += self._get_tags(include_doc_tags, html_escape=True)
 
-		html += self._get_extra()
+		html += self._get_extras()
+		html += self._get_links()
 
 		# html += SVGPlot.display_div
 
