@@ -66,6 +66,7 @@
 			color: grey;
 			padding-left: 10px;
 			text-align: left;
+			z-index: -1;
 		}
 		.highlight {
 			padding: 10px;
@@ -87,13 +88,14 @@
 		<button onclick='toggleDivs()'>Toggle</button>
 		<button id='btn_h3tags' onclick='toggleBtn("h3tags");toggle($("#tagfilter"))'>Tags</button>
 		<button id='btn_h3title' onclick='toggleBtn("h3title")'>Titles</button>
-		<button id='btn_h3extra' onclick='toggleBtn("h3extra")'>Extra</button>
+		<button id='btn_h3extra' onclick='toggleBtn("h3extra", disp="table-cell")'>Extra</button>
+		<button id='btn_h3links' onclick='toggleBtn("h3links")'>Special</button>
 		<button id='btn_schema' onclick='toggleBtn("schema")' style='display:none'>Schema</button>
 		<input id='padding' type='text' placeholder='padding' style='width: 60px'/>
 		<input id='maxwidth' type='range' min='1' max='800' value='400' style='vertical-align: middle'/>🔍
 		<div id='leftinfo'><!--run_id--></div>
 	</div>
-	<div id='tagfilter' style='display:none;'></div>
+	<div id='tagfilter' style='display:none;padding-top:15px;'></div>
 	<div class='schema' style='display:none;text-align:left;width:min-content;font-size:120%;border: 1px solid black;'><!--job_schema--></div>
 	</center>
 
@@ -123,16 +125,16 @@
 				}
 			);
 
-			$$('.h3extra').forEach(
-				function(h3e) {
-					var children = h3e.children;
+			$$('.h3links').forEach(
+				function(h3l) {
+					var children = h3l.children;
 					for (i=0; i<children.length; i++) {
 						var obj = children[i];
 						if (obj.className == 'oid') {
 							obj.onclick = function(event) {copyURI(event);};
 						}
 						if (obj.tagName == 'A') {
-							obj.href = h3e.nextElementSibling.src;
+							obj.href = h3l.nextElementSibling.src;
 						}
 					}
 				}
@@ -142,7 +144,7 @@
 			$$('.h3tags').forEach(
 				function(h3t) {
 					h3t.style.maxInlineSize = val;
-					arr = JSON.parse(h3t.textContent.replaceAll('\'', '"'));
+					arr = h3t.textContent.split(" ");
 					h3t.innerHTML = "";
 					plotsCount++;
 					for (i=0; i<arr.length; i++) {
@@ -154,9 +156,22 @@
 				}
 			)
 
+			// Format tags list
+			$$('.h3extra').forEach(
+				function(h3e) {
+					h3e.style.maxInlineSize = val;
+					arr = h3e.textContent.split(" ");
+					h3e.innerHTML = "";
+					for (i=0; i<arr.length; i++) {
+						h3e.appendChild(
+							document.createTextNode(arr[i] + " ")
+						);
+					}
+				}
+			)
+
 			// Add tags checkboxes to show/hide corresponding plots
 			s = new Set(allTagsList);
-			nonUniqTags = [];
 			tfdiv = $('#tagfilter');
 			for (let el of s) {
 				if (allTagsList.filter(x => x == el).length != plotsCount) {
@@ -357,20 +372,20 @@
 			);
 		}
 
-		function toggleBtn(what) {
+		function toggleBtn(what, disp='block') {
 			var w = document.getElementsByClassName(what);
 			btn = $('#btn_'+what);
 			btnval = btn.innerHTML
 			sign = (w[0].style.display === 'none') ? '-' : '+'
 			btn.innerHTML = sign + ((/[a-zA-Z]/).test(btnval[0]) ? btnval : btnval.substr(1));
 			for (var i=0; i < w.length; i ++) {
-				toggle(w[i]);
+				toggle(w[i], disp);
 			}
 		}
 
-		function toggle(el) {
+		function toggle(el, disp='block') {
 			if (el.style.display === 'none')
-				el.style.display = 'block';
+				el.style.display = disp;
 			else
 				el.style.display = 'none';
 		}
