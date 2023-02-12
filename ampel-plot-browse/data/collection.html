@@ -89,7 +89,7 @@
 		<button id='btn_h3tags' onclick='toggleBtn("h3tags");toggle($("#tagfilter"))'>Tags</button>
 		<button id='btn_h3title' onclick='toggleBtn("h3title")'>Titles</button>
 		<button id='btn_h3extra' onclick='toggleBtn("h3extra", disp="table-cell")'>Extra</button>
-		<button id='btn_h3links' onclick='toggleBtn("h3links")'>Special</button>
+		<button id='btn_h3links' onclick='toggleBtn("h3links")'>Links</button>
 		<button id='btn_schema' onclick='toggleBtn("schema")' style='display:none'>Schema</button>
 		<input id='padding' type='text' placeholder='padding' style='width: 60px'/>
 		<input id='maxwidth' type='range' min='1' max='800' value='400' style='vertical-align: middle'/>🔍
@@ -160,6 +160,7 @@
 			$$('.h3extra').forEach(
 				function(h3e) {
 					h3e.style.maxInlineSize = val;
+					h3e.style.color = 'grey';
 					arr = h3e.textContent.split(" ");
 					h3e.innerHTML = "";
 					for (i=0; i<arr.length; i++) {
@@ -319,17 +320,17 @@
 			$$('.PLOT').forEach(
 				function(plot) {
 					var found = 0;
-					cl = plot.classList;
+					cl = Array.from(plot.classList).map(item => item.toUpperCase());
 					for (var j=0; j<tags.length; j++) {
 						if (or_tags[j] != null) {
 							for (var k=0; k<or_tags[j].length; k++) {
-								if (cl.contains(or_tags[j][k])) {
+								if (cl.includes(or_tags[j][k])) {
 									found += 1;
 									break;
 								}
 							}
 						}
-						else if (cl.contains(tags[j])) {
+						else if (cl.includes(tags[j])) {
 							found += 1;
 						}
 					}
@@ -479,10 +480,30 @@
 			}
 		);
 
+		var prevScrollPos = 0;
 		document.body.addEventListener(
 			'keyup', function(event) {
+				if (document.activeElement === document.getElementById('tags'))
+					return;
 				if (event.keyCode === 27)
 					showAll();
+				else if (event.keyCode === 69)
+					toggleBtn("h3extra", disp="table-cell");
+				else if (event.keyCode === 83) {
+					if (document.querySelector(".schema").style.display == 'none') {
+						prevScrollPos = document.body.scrollTop;
+						toggleBtn("schema");
+						window.scroll(window.scrollX, 0);
+					}
+					else {
+						toggleBtn("schema");
+						window.scroll(window.scrollX, prevScrollPos);
+					}
+				}
+				else if (event.keyCode === 76)
+					toggleBtn("h3links");
+				else if (event.keyCode === 84)
+					toggleBtn("h3tags");
 				else {
 					$$('.mainimg').forEach(
 						function(img) {
