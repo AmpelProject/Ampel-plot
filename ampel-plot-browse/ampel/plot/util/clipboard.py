@@ -36,8 +36,8 @@ def read_from_clipboard(
 	recent_value = ""
 	scol = SVGCollection()
 
-	pattern = re.compile(r"(?:NumberLong|ObjectId)\((.*?)\)", re.DOTALL)
-	#from bson.json_util import loads
+	pattern = re.compile(r'(?:NumberLong|ObjectId)\((.*?)\)', re.DOTALL)
+	pattern2 = re.compile(r'\/\* \d+ \*\/')
 
 	if gui_callback is None:
 		gui_callback = lambda: None
@@ -63,6 +63,10 @@ def read_from_clipboard(
 				recent_value = tmp_value
 				if platform.system() == 'Darwin':
 					tmp_value = board.stringForType_(AppKit.NSStringPboardType)
+
+				if pattern2.search(tmp_value): # Morph Robot3T text-view into valid JSON
+					tmp_value = pattern2.sub(',', tmp_value) + ']'
+					tmp_value = '[' + (tmp_value[1:] if tmp_value[0] == ',' else tmp_value)
 
 				try:
 
