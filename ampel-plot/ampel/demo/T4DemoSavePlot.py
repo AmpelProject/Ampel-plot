@@ -12,12 +12,12 @@ from random import random, randrange
 from ampel.types import UBson
 from ampel.struct.UnitResult import UnitResult
 from ampel.struct.T3Store import T3Store
-from ampel.abstract.AbsT3PlainUnit import AbsT3PlainUnit
+from ampel.abstract.AbsT4Unit import AbsT4Unit
 from ampel.model.PlotProperties import FormatModel, PlotProperties
 from ampel.plot.create import create_plot_record
 
 
-class T3DemoSavePlot(AbsT3PlainUnit):
+class T3DemoSavePlot(AbsT4Unit):
 
 	plot: PlotProperties = PlotProperties(
 		tags = ["DEMO_PLOT"],
@@ -32,7 +32,7 @@ class T3DemoSavePlot(AbsT3PlainUnit):
 	)
 
 
-	def process(self, t3s: T3Store) -> UBson | UnitResult:
+	def do(self) -> UBson | UnitResult:
 
 		fig, ax = plt.subplots()
 		x = [random() for i in range(20)]
