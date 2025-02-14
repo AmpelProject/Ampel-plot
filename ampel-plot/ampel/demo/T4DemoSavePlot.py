@@ -17,7 +17,7 @@ from ampel.model.PlotProperties import FormatModel, PlotProperties
 from ampel.plot.create import create_plot_record
 
 
-class T3DemoSavePlot(AbsT4Unit):
+class T4DemoSavePlot(AbsT4Unit):
 
 	plot: PlotProperties = PlotProperties(
 		tags = ["DEMO_PLOT"],
