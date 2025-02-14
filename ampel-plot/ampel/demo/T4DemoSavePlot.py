@@ -11,7 +11,6 @@ import matplotlib.pyplot as plt
 from random import random, randrange
 from ampel.types import UBson
 from ampel.struct.UnitResult import UnitResult
-from ampel.struct.T3Store import T3Store
 from ampel.abstract.AbsT4Unit import AbsT4Unit
 from ampel.model.PlotProperties import FormatModel, PlotProperties
 from ampel.plot.create import create_plot_record

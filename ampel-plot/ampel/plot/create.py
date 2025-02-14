@@ -7,7 +7,8 @@
 # Last Modified Date:  27.04.2022
 # Last Modified By:    valery brinnel <firstname.lastname@gmail.com>
 
-import io, os
+import io
+import os
 import matplotlib as plt
 from matplotlib.figure import Figure
 from typing import Any
