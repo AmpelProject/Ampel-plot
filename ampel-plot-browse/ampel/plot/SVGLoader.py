@@ -107,13 +107,13 @@ class SVGLoader:
 			if q.col not in mdb.list_collection_names():
 				if self._debug:
 					self.logger.debug(
-						f"Skipping non-existent collection '{q.col}' (db '{mdb._Database__name}')"
+						f"Skipping non-existent collection '{q.col}' (db '{mdb.name}')"
 					)
 				continue
 
 			if self._debug:
 				self.logger.debug(
-					f"Running query (db '{mdb._Database__name}' - collection '{q.col}'): {q._query}"
+					f"Running query (db '{mdb.name}' - collection '{q.col}'): {q._query}"
 				)
 
 			if self.latest_doc:
