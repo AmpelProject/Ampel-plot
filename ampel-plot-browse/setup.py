@@ -17,6 +17,6 @@ setup(
 		'': ['py.typed'],
 		'data': ['*.html', '**/*.htm']
 	},
-	python_requires = '>=3.10,<3.12',
+	python_requires = '>=3.10,<3.15',
 	install_requires = ["ampel-plot", "pyperclip", "pynput", "pyvips", "pygments", "pyyaml"]
 )
