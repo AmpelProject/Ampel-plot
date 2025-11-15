@@ -7,7 +7,8 @@
 # Last Modified Date:  02.01.2023
 # Last Modified By:    valery brinnel <firstname.lastname@gmail.com>
 
-import pkg_resources # type: ignore[import]
+from importlib.metadata import distributions
+from pathlib import Path
 from typing import Any
 from multiprocessing import Pool
 from ampel.plot.SVGPlot import SVGPlot
@@ -17,14 +18,11 @@ from ampel.plot.util.transform import svg_to_png_html
 
 
 def _load_html() -> str:
-
-	resources_bytes = pkg_resources \
-		.get_distribution("ampel-plot-browse") \
-		.get_resource_string(__name__, "data/collection.html") # type: ignore[attr-defined]
-
-	# https://mail.python.org/pipermail/distutils-sig/2011-March/017495.html
-	return '\n'.join(resources_bytes.decode('utf-8').split("\n")[10:]) # Skip header
-
+    for dist in distributions():
+        if dist.metadata['Name'] == 'ampel-plot-browse':
+            html_path = dist.locate_file('data/collection.html')
+            return '\n'.join(Path(html_path).read_text(encoding='utf-8').split('\n')[10:])
+    raise FileNotFoundError("collection.html not found in ampel-plot-browse distribution")
 
 base_html = _load_html()
 
