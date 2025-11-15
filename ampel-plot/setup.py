@@ -23,6 +23,6 @@ setup(
 			'*.yml', '**/*.yml', '**/**/*.yml'
 		]
 	},
-	python_requires = '>=3.10',
-	extras_require={"MPL": ["matplotlib"]},
+	python_requires = '>=3.10,<3.15',
+	extras_require={"MPL": ["matplotlib"]}
 )
