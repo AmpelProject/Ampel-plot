@@ -7,11 +7,11 @@
 # Last Modified Date:  19.08.2022
 # Last Modified By:    valery brinnel <firstname.lastname@gmail.com>
 
-from typing import Literal
 import pyvips, base64 # type: ignore[import]
 
 def svg_to_png(svg: str, dpi: int = 96, scale: float = 1.0) -> bytes:
 	image = pyvips.Image.svgload_buffer(bytes(svg, 'utf8'), dpi=dpi, scale=scale)
+	#image.icc_transform("srgb", embedded=True, input_profile="srgb")
 	return image.write_to_buffer('.png')
 
 def svg_to_png_b64(svg: str, dpi: int = 96, scale: float = 1.0) -> str:
