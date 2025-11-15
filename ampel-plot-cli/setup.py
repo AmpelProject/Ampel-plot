@@ -13,7 +13,7 @@ setup(
 	name='ampel-plot-cli',
 	version='0.8.3',
 	packages=find_namespace_packages(),
-	install_requires = ["ampel-core", "ampel-plot", "ampel-plot-browse"],
-	python_requires = '>=3.10,<3.12',
+	install_requires = ["ampel-core", "ampel-plot", "ampel-plot-browse", "appdirs"],
+	python_requires = '>=3.10,<3.15',
 	entry_points = {'cli': ['plot Show or export selected plots from the database = ampel.cli.PlotCommand']}
 )
