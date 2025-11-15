@@ -4,7 +4,7 @@
 # License:             BSD-3-Clause
 # Author:              valery brinnel <firstname.lastname@gmail.com>
 # Date:                15.03.2021
-# Last Modified Date:  23.12.2022
+# Last Modified Date:  26.03.2023
 # Last Modified By:    valery brinnel <firstname.lastname@gmail.com>
 
 import os
@@ -34,10 +34,12 @@ from ampel.plot.util.clipboard import read_from_clipboard
 from ampel.plot.util.watch import read_from_db
 from ampel.plot.util.show import show_collection, show_svg_plot
 from ampel.plot.util.transform import svg_inkscape, svg_to_png
+from ampel.plot.util.load import maybe_load_job
 from ampel.mongo.utils import match_one_or_many
 from ampel.mongo.schema import apply_schema, apply_excl_schema
 from ampel.util.pretty import out_stack
 from ampel.util.collections import try_reduce
+
 
 
 h = {
@@ -200,6 +202,7 @@ class PlotCommand(AbsCoreCommand):
 	def run(self, args: dict[str, Any], unknown_args: Sequence[str], sub_op: None | str = None) -> None:
 
 		try:
+			os.environ["NOCOLOR"] = "True"
 			import sys, IPython # type: ignore
 			sys.breakpointhook = IPython.embed
 		except Exception:
@@ -214,10 +217,17 @@ class PlotCommand(AbsCoreCommand):
 		vault = get_vault(args)
 
 		logger = AmpelLogger.from_profile(
-			self.get_context(args, unknown_args, ContextClass=AmpelContext),
+			self.get_context(
+				args, unknown_args,
+				require_existing_db = db_prefixes[0] if db_prefixes else True,
+				ContextClass=AmpelContext,
+				one_db = 'auto'
+			),
 			'console_debug' if args['debug'] else 'console_info',
 			base_flag=LogFlag.MANUAL_RUN
 		)
+
+		logger.info("Running ampel plot command")
 
 		if args.get('job_id'):
 			job_sig = args['job_id']
@@ -343,7 +353,7 @@ class PlotCommand(AbsCoreCommand):
 			ipo = InlinePynput()
 			read_from_clipboard(
 				PlotBrowseOptions(**args),
-				plots_col = dbs[0].get_collection('plot', mode='r'),
+				default_plots_col = dbs[0].get_collection('plot', mode='r'),
 				keyboard_callback = ipo.is_ctrl_pressed
 			)
 		
@@ -475,16 +485,9 @@ class PlotCommand(AbsCoreCommand):
 
 			job_schema = None
 			if run_ids and (isinstance(run_ids, int) or len(run_ids) == 1): # type: ignore
-				if event_doc := next(
-					dbs[0] \
-						.get_collection('event', mode='r') \
-						.find({'run': run_ids if isinstance(run_ids, int) else run_ids[0]}), # type: ignore
-					None
-				):
-					job_id = event_doc['jobid']
-					if job_schema := next(dbs[0].get_collection('job', mode='r').find({'_id': job_id}), None):
-						logger.info(f'Auto-including job schema associated with run {run_ids}')
-						del job_schema['_id']
+				job_schema = maybe_load_job(
+					dbs[0], run_ids if isinstance(run_ids, int) else run_ids[0], logger
+				)
 
 			show_collection(
 				scol, PlotBrowseOptions(**args), print_func = print,
