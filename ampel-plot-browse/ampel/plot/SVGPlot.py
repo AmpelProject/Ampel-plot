@@ -118,7 +118,7 @@ class SVGPlot:
 			out = '<h3 class="h3extra" style="display:none">'
 
 		if (extra := self.get_extra()):
-			out += str(extra)
+			out += str({k: v for k, v in extra.items() if not isinstance(v, bytes)})
 
 		out += '</h3>'
 		return out
@@ -179,7 +179,7 @@ class SVGPlot:
 			raise ValueError("SVGRecord should not be compressed")
 
 		if png_convert:
-			print(f"Converting {self.get_file_name()} to PNG")
+			print(f" Converting {self.get_file_name()} to PNG")
 			if self._pngd and (scale, png_convert) in self._pngd:
 				html += self._pngd[(scale, png_convert)]
 			else:
